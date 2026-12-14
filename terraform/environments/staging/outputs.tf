@@ -9,3 +9,11 @@ output "private_subnet_id" {
 output "webserver_sg_id" {
   value = module.network.webserver_sg_id
 }
+
+output "webserver_instance_id" {
+  value = module.compute.instance_id
+}
+
+output "webserver_private_ip" {
+  value = module.compute.private_ip
+}

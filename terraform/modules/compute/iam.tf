@@ -1,5 +1,5 @@
 resource "aws_iam_role" "ssm_role" {
- name = "var.projectname-{var.environment}-ec2-ssm-role"
+ name = "${var.project_name}-${var.environment}-ec2-ssm-role"
 
  assume_role_policy = jsonencode({
  Version = "2012-10-17"
@@ -19,6 +19,6 @@ resource "aws_iam_role_policy_attachment" "ssm_policy" {
 }
 
 resource "aws_iam_instance_profile" "ssm_profile" {
- name = "var.projectname-{var.environment}-ec2-ssm-profile"
+ name = "${var.project_name}-${var.environment}-ec2-ssm-profile"
  role = aws_iam_role.ssm_role.name
 }
