@@ -1,0 +1,25 @@
+---
+- name: Provision and Configure Web Servers
+  hosts: tag_Role_webserver
+  become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Wait for SSM connection to become available
+      ansible.builtin.wait_for_connection:
+        delay: 15
+        sleep: 10
+        timeout: 300
+        connect_timeout: 10
+
+    - name: Wait for cloud-init to finish releasing apt locks
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Gather facts after server is fully ready
+      ansible.builtin.setup:
+
+  tasks:
+    - name: Verify connectivity and print OS details
+      ansible.builtin.debug:
+        msg: "Server {{ inventory_hostname }} is ready and running {{ ansible_distribution }} {{ ansible_distribution_version }}"
