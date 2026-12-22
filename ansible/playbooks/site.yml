@@ -19,7 +19,5 @@
     - name: Gather facts after server is fully ready
       ansible.builtin.setup:
 
-  tasks:
-    - name: Verify connectivity and print OS details
-      ansible.builtin.debug:
-        msg: "Server {{ inventory_hostname }} is ready and running {{ ansible_distribution }} {{ ansible_distribution_version }}"
+  roles:
+    - common
