@@ -1,0 +1,6 @@
+---
+app_dir: /opt/webapp
+app_name: my-webapp
+app_image: nginx:alpine
+app_internal_port: 8080
+proxy_public_port: 80
