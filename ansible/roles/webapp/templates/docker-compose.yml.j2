@@ -1,0 +1,18 @@
+services:
+  app:
+    image: {{ app_image }}
+    container_name: {{ app_name }}
+    restart: unless-stopped
+    expose:
+      - "{{ app_internal_port }}"
+
+  nginx:
+    image: nginx:alpine
+    container_name: webapp-proxy
+    restart: unless-stopped
+    ports:
+      - "{{ proxy_public_port }}:{{ proxy_public_port }}"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app

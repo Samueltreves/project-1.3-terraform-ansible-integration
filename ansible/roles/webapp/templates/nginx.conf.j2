@@ -1,0 +1,12 @@
+events {}
+
+http {
+  server {
+    listen {{ proxy_public_port }};
+    location / {
+      proxy_pass http://app:{{ app_internal_port }};
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+    }
+  }
+}

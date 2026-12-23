@@ -1,0 +1,27 @@
+---
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Deploy Nginx reverse proxy configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "{{ app_dir }}/nginx.conf"
+    mode: "0644"
+  notify: Restart webapp stack
+
+- name: Deploy Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ app_dir }}/docker-compose.yml"
+    mode: "0644"
+  notify: Restart webapp stack
+
+- name: Start webapp stack with Docker Compose
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ app_dir }}"
+  register: compose_output
+  changed_when: "'Started' in compose_output.stderr or 'Created' in compose_output.stderr"
