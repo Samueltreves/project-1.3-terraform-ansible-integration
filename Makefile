@@ -27,10 +27,3 @@ test:
 destroy:
 	cd $(TF_DIR) && terraform destroy -auto-approve
 
-test:
-	cd $(TF_DIR) && terraform validate
-	cd $(ANSIBLE_DIR) && ansible-playbook playbooks/site.yml --syntax-check
-
-
-destroy:
-	cd $(TF_DIR) && terraform destroy -auto-approve
