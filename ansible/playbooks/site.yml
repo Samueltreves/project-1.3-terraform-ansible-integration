@@ -22,3 +22,4 @@
   roles:
     - common
     - webapp
+    - node_exporter
