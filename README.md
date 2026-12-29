@@ -52,38 +52,7 @@ flowchart TB
     COMMON --> NODE
     NODE -->|metrics :9100| PROM
     PROM --> GRAF
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```
 
 ---
 
@@ -138,3 +107,12 @@ make deploy
 
 # 3. Clean up all AWS resources when finished
 make destroy
+```
+
+---
+
+## CI/CD Pipeline
+
+Every push to `main` and every Pull Request triggers `.github/workflows/deploy-stack.yml`:
+1. **Lint & Validate:** Runs `terraform fmt -check`, `terraform validate`, `TFLint`, `ansible-playbook --syntax-check`, and `ansible-lint`.
+2. **Terraform Plan (AWS OIDC):** Runs `terraform plan` when `AWS_ROLE_ARN` repository variable is configured.
