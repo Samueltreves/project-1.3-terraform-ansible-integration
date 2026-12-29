@@ -1,0 +1,114 @@
+eploy & Validate Stack
+
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+
+permissions:
+  id-token: write
+  contents: read
+
+
+jobs:
+  lint-and-validate:
+    name: Lint & Validate (Terraform + Ansible)
+    runs-on: ubuntu-latest
+
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+
+
+      - name: Terraform Format Check
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+
+
+      - name: Terraform Init (backend=false)
+        working-directory: terraform
+        run: terraform init -backend=false
+
+
+      - name: Terraform Validate
+        working-directory: terraform
+        run: terraform validate
+
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+
+      - name: Run TFLint
+        working-directory: terraform
+        run: |
+          tflint --init
+          tflint --recursive
+
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+
+      - name: Install Ansible and ansible-lint
+        run: pip install ansible ansible-lint
+
+
+      - name: Ansible Syntax Check
+        working-directory: ansible
+        run: ansible-playbook playbooks/site.yml --syntax-check
+
+
+      - name: Run ansible-lint
+        working-directory: ansible
+        run: ansible-lint playbooks/site.yml roles/
+        continue-on-error: true
+
+
+  terraform-plan:
+    name: Terraform Plan (AWS OIDC)
+    needs: lint-and-validate
+    runs-on: ubuntu-latest
+    if: ${{ vars.AWS_ROLE_ARN != '' }}
+
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: terraform init
+
+
+      - name: Terraform Plan
+        working-directory: terraform
+        run: terraform plan -no-color
