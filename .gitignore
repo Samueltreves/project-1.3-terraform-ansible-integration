@@ -16,3 +16,8 @@ pycache/
 *.py[cod]
 .venv/
 .DS_Store
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+.terraform/
