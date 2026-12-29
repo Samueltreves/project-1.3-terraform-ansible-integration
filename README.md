@@ -52,3 +52,89 @@ flowchart TB
     COMMON --> NODE
     NODE -->|metrics :9100| PROM
     PROM --> GRAF
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---
+
+## Security Model
+
+* **Zero SSH Exposure:** Port `22` is completely closed. Ansible connects securely through **AWS Systems Manager (SSM)** using an IAM Instance Profile (`AmazonSSMManagedInstanceCore`).
+* **Least Privilege Network Access:**
+  * Port `80` (HTTP) is exposed only through the **Nginx Reverse Proxy** (`webapp-proxy`), keeping the application container isolated on internal port `8080`.
+  * Port `9100` (Node Exporter metrics) is restricted to **internal VPC CIDR blocks** (`10.0.0.0/8`, `172.16.0.0/12`).
+* **Keyless CI/CD (OIDC):** GitHub Actions authenticates to AWS via **OpenID Connect (OIDC)** using short-lived temporary credentials — no static `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` stored in GitHub Secrets.
+* **Host Hardening:** The `common` Ansible role installs and enables `fail2ban` and runs `node_exporter` under a dedicated non-login system user (`node_exporter`).
+
+---
+
+## AWS Tagging Strategy
+
+| Tag Key | Value | Purpose |
+| :--- | :--- | :--- |
+| `Name` | `project-1-3-webserver` | Human-readable instance identification |
+| `Role` | `webserver` | Targeted by Ansible Dynamic Inventory (`tag_Role_webserver`) |
+
+---
+
+## Prerequisites
+
+* AWS Account with CLI credentials configured locally (region: `eu-central-1`)
+* **Terraform** >= `1.5.0`
+* **Ansible** with `amazon.aws` collection
+* **GNU Make**
+
+---
+
+## Quick Start (Orchestration via Makefile)
+
+| Command | Description |
+| :--- | :--- |
+| `make help` | Show all available commands |
+| `make test` | Validate Terraform config and Ansible playbook syntax (0 cost) |
+| `make infra-up` | Initialize and apply Terraform infrastructure in AWS |
+| `make configure` | Run Ansible `playbooks/site.yml` against tagged EC2 instances |
+| `make deploy` | Run end-to-end provisioning and configuration (`infra-up` + `configure`) |
+| `make destroy` | Tear down all Terraform-managed AWS resources |
+
+### Example Workflow
+
+```bash
+# 1. Validate locally before touching AWS
+make test
+
+# 2. Provision infrastructure and configure services
+make deploy
+
+# 3. Clean up all AWS resources when finished
+make destroy
